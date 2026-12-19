@@ -24,13 +24,12 @@ test('X search uses keywords without account restrictions and follows pagination
     calls.push(body);
     return body.cursor ? Response.json({ data: [post('newUser', 'freshCode2')], meta: {} }) : Response.json({ data: [post('anyUser', 'freshCode1')], meta: { nextCursor: 'page-two' } });
   };
-  const result = await scanXSearch('test-key', {}, now, request);
-  assert.equal(result.passes.length, 2);
+  const passes = await scanXSearch('test-key', now, request);
+  assert.equal(passes.length, 2);
   assert.equal(calls[0].query, 'url:claude.ai/referral -filter:nativeretweets');
-  assert.equal(calls[0].since, '2026-11-18T09:40:00.000Z');
+  assert.equal(calls[0].since, '2026-11-18T09:20:00.000Z');
   assert.equal(calls[0].fromUsers, undefined);
   assert.equal(calls[1].cursor, 'page-two');
-  assert.deepEqual(result.checkpoint, { completedAt: '2026-11-18T10:00:00.000Z' });
 });
 
 test('X search refuses to use a paid balance after free credits run out', async () => {
@@ -39,6 +38,6 @@ test('X search refuses to use a paid balance after free credits run out', async 
     calls += 1;
     return Response.json({ data: { available: 50_000, freeGrant: { remaining: 0 } } });
   };
-  await assert.rejects(scanXSearch('test-key', {}, now, request), /free.*exhausted/i);
+  await assert.rejects(scanXSearch('test-key', now, request), /free.*exhausted/i);
   assert.equal(calls, 1);
 });

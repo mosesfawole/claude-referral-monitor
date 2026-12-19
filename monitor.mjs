@@ -15,18 +15,13 @@ const today = new Date(now).toISOString().slice(0, 10);
 const dryRun = process.argv.includes('--dry-run');
 const testDelivery = process.argv.includes('--test-delivery');
 const interactive = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
-const controls = interactive ? await readControls() : defaultControls;
+// A Blob outage must not stop scanning; fall back to defaults.
+const controls = interactive ? await readControls().catch(() => defaultControls) : defaultControls;
 if (controls.paused) {
   console.log('Monitoring is paused from Telegram. No source requests made.');
   process.exit(0);
 }
-if (!testDelivery && state.lastScanAt && now - Date.parse(state.lastScanAt) < (controls.intervalMinutes - 2) * 60_000) {
-  console.log(`Next scan is not due yet (${controls.intervalMinutes}-minute interval).`);
-  process.exit(0);
-}
 const delivered = [];
-let nextXCheckpoint;
-let nextRedditCheckpoint;
 let publicSearchQuotaLow = false;
 const budgetedRequest = createBudgetedRequest(state, now);
 const userAgent = 'ClaudeReferralMonitor/1.0 (+https://github.com/mosesfawole/claude-referral-monitor)';
@@ -55,9 +50,7 @@ async function scanFeed(url) {
 
 async function scanXKeywords() {
   try {
-    const result = await scanXSearch(process.env.WEIR_API_KEY, state.xSearch, now, budgetedRequest);
-    nextXCheckpoint = result.checkpoint;
-    return result.passes;
+    return await scanXSearch(process.env.WEIR_API_KEY, now, budgetedRequest);
   } catch (error) {
     publicSearchQuotaLow ||= Boolean(error.freeQuotaExhausted);
     throw error;
@@ -66,9 +59,7 @@ async function scanXKeywords() {
 
 async function scanRedditKeywords() {
   try {
-    const result = await scanRedditSearch(process.env.WEIR_API_KEY, state.redditSearch, now, budgetedRequest);
-    nextRedditCheckpoint = result.checkpoint;
-    return result.passes;
+    return await scanRedditSearch(process.env.WEIR_API_KEY, now, budgetedRequest);
   } catch (error) {
     publicSearchQuotaLow ||= Boolean(error.freeQuotaExhausted);
     throw error;
@@ -172,7 +163,7 @@ try {
     throw new Error('All public sources are unavailable');
   }
 
-  const latestControls = interactive ? await readControls() : controls;
+  const latestControls = interactive ? await readControls().catch(() => controls) : controls;
   const fresh = latestControls.paused ? [] : [...candidates]
     .filter(([hash]) => !state.seen[hash] && !latestControls.used.includes(hash.slice(0, 32)))
     .sort(([, a], [, b]) => b.published.localeCompare(a.published));
@@ -195,9 +186,6 @@ try {
     });
     await saveState();
   }
-  if (!latestControls.paused && nextXCheckpoint) state.xSearch = nextXCheckpoint;
-  if (!latestControls.paused && nextRedditCheckpoint) state.redditSearch = nextRedditCheckpoint;
-
   if (testDelivery && !dryRun) {
     await telegram(`Cloud monitor is running on GitHub Actions. Your PC can be switched off.\n\nChecks are scheduled every 30 minutes, with possible GitHub scheduling delays. X and Reddit public searches use a daily free-credit budget.\n\nSources currently readable: ${successful.join(', ')}.${failed.length ? `\nTemporarily unavailable: ${failed.join(', ')}.` : ''}`);
     console.log('Cloud Telegram test delivered successfully');

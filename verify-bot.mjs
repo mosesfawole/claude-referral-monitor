@@ -15,7 +15,7 @@ const controls = await readControls();
 // precede this bot's already-observed Telegram update IDs and cannot block real input.
 assert.ok(controls.lastUpdateId < 10, 'Live updates already started. Do not replay setup verification.');
 const owner = Number(process.env.TELEGRAM_CHAT_ID);
-for (const [index, action] of ['status', 'interval:60', 'interval:30', 'pause', 'resume', 'menu'].entries()) {
+for (const [index, action] of ['status', 'pause', 'resume', 'menu'].entries()) {
   const response = await fetch(endpoint, {
     method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Telegram-Bot-Api-Secret-Token': process.env.TELEGRAM_WEBHOOK_SECRET },
     body: JSON.stringify({ update_id: index, callback_query: { id: `setup-check-${index}`, from: { id: owner }, message: { chat: { id: owner }, message_id: controls.menuMessageId }, data: action } }),
@@ -23,11 +23,10 @@ for (const [index, action] of ['status', 'interval:60', 'interval:30', 'pause', 
   });
   assert.equal(response.status, 200, `${action} webhook response`);
   const updated = await readControls();
-  if (action.startsWith('interval:')) assert.equal(updated.intervalMinutes, Number(action.split(':')[1]));
   if (action === 'pause') assert.equal(updated.paused, true);
   if (action === 'resume') assert.equal(updated.paused, false);
 }
 await telegramApi('setWebhook', { url: endpoint.href, secret_token: process.env.TELEGRAM_WEBHOOK_SECRET, max_connections: 1, allowed_updates: ['message', 'callback_query'], drop_pending_updates: false });
 const webhook = await telegramApi('getWebhookInfo');
 assert.equal(webhook.url, endpoint.href);
-console.log('Verified public health, webhook authentication, live status, pause/resume, and interval controls. Telegram webhook registered.');
+console.log('Verified public health, webhook authentication, live status, and pause/resume controls. Telegram webhook registered.');

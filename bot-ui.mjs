@@ -8,14 +8,13 @@ export const commands = [
   { command: 'status', description: 'See when the monitor last checked' },
   { command: 'sources', description: 'See which sources are working' },
   { command: 'budget', description: 'View your free-credit budget' },
-  { command: 'settings', description: 'Change the check interval' },
   { command: 'pause', description: 'Pause searches and alerts' },
   { command: 'resume', description: 'Resume monitoring' },
   { command: 'help', description: 'How to use the bot' },
 ];
 
 export const replyKeyboard = {
-  keyboard: [['📡 Status', '🎟 Recent finds'], ['⚙️ Settings', '❔ Help']],
+  keyboard: [['📡 Status', '🎟 Recent finds'], ['❔ Help']],
   resize_keyboard: true, is_persistent: true,
 };
 
@@ -44,7 +43,7 @@ export function homeKeyboard(controls) {
   return { inline_keyboard: [
     [{ text: '🎟 Recent finds', callback_data: 'latest' }, { text: '📡 Status', callback_data: 'status' }],
     [{ text: '🌐 Sources', callback_data: 'sources' }, { text: '🌱 Free budget', callback_data: 'budget' }],
-    [{ text: '⚙️ Settings', callback_data: 'settings' }, { text: controls.paused ? '▶️ Resume' : '⏸ Pause', callback_data: controls.paused ? 'resume' : 'pause' }],
+    [{ text: controls.paused ? '▶️ Resume' : '⏸ Pause', callback_data: controls.paused ? 'resume' : 'pause' }],
   ] };
 }
 
@@ -84,18 +83,10 @@ export function renderScreen(screen, controls, snapshot, now = Date.now()) {
     const budget = snapshot.credits;
     return { text: `<b>🌱 Free-credit budget</b>\n\n${budget ? `Search credits used today <b>${budget.spent}</b>\nDaily limit <b>${budget.dailyLimit}</b>${Number.isInteger(budget.freeRemaining) ? `\nFree credits remaining <b>${budget.freeRemaining.toLocaleString('en-GB')}</b>` : ''}` : 'Budget details will appear after the next scan.'}\n\nThe daily limit adapts to your remaining free credits. Searches pause at the limit and resume when the budget resets.\n\nOpening this menu costs no search credits.`, reply_markup: menu };
   }
-  if (screen === 'settings') return {
-    text: `<b>⚙️ Check interval</b>\n\nCurrently every <b>${controls.intervalMinutes} minutes</b>.\nChoose a pace that fits your free-credit budget.\n\n30 min · Find fresh links sooner\n60 min · Use fewer search credits\n2 hours · Lowest usage\n\nScheduled runs can be delayed by GitHub.`,
-    reply_markup: { inline_keyboard: [
-      [30, 60, 120].map(value => ({ text: `${controls.intervalMinutes === value ? '✓ ' : ''}${value === 120 ? '2 hours' : `${value} min`}`, callback_data: `interval:${value}` })),
-      [{ text: controls.paused ? '▶️ Resume monitoring' : '⏸ Pause monitoring', callback_data: controls.paused ? 'resume' : 'pause' }],
-      [{ text: '‹ Menu', callback_data: 'menu' }],
-    ] },
-  };
   if (screen === 'help') return {
-    text: '<b>How it works</b>\n\nThe monitor looks for new public Claude Pro guest-pass links and sends them here.\n\n<b>Open pass</b> takes you to Claude. A link may already be claimed.\n<b>Source</b> opens the original post.\n<b>Used</b> marks a claimed pass and hides it from recent finds.\n\nUse Settings to change the pace, or Pause to stop searches and alerts. Resume restarts the scheduled checks.\n\nYour PC can be off. Only your Telegram account can change these controls.', reply_markup: menu,
+    text: '<b>How it works</b>\n\nThe monitor looks for new public Claude Pro guest-pass links and sends them here.\n\n<b>Open pass</b> takes you to Claude. A link may already be claimed.\n<b>Source</b> opens the original post.\n<b>Used</b> marks a claimed pass and hides it from recent finds.\n\nUse Pause to stop searches and alerts. Resume restarts the scheduled checks.\n\nYour PC can be off. Only your Telegram account can change these controls.', reply_markup: menu,
   };
   return {
-    text: `<b>Claude Pass Radar</b>\n\n${controls.paused ? '⏸ Monitoring paused' : '🟢 Monitoring on'} · Every ${controls.intervalMinutes} min\n${snapshot.lastScanAt ? `Last checked ${age(snapshot.lastScanAt, now)}` : 'Waiting for the next scheduled scan'}\n\nFresh guest passes, sent here automatically.\nChoose an option below.`, reply_markup: menu,
+    text: `<b>Claude Pass Radar</b>\n\n${controls.paused ? '⏸ Monitoring paused' : '🟢 Monitoring on'} · Every 30 min\n${snapshot.lastScanAt ? `Last checked ${age(snapshot.lastScanAt, now)}` : 'Waiting for the next scheduled scan'}\n\nFresh guest passes, sent here automatically.\nChoose an option below.`, reply_markup: menu,
   };
 }

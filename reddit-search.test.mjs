@@ -18,8 +18,8 @@ test('Reddit keyword search covers communities without an account filter', async
     body = JSON.parse(options.body);
     return Response.json({ data: [post], meta: {} });
   };
-  const result = await scanRedditSearch('test-key', {}, now, transport);
-  assert.equal(result.passes.length, 1);
+  const passes = await scanRedditSearch('test-key', now, transport);
+  assert.equal(passes.length, 1);
   assert.equal(body.subreddit, undefined);
   assert.equal(body.sort, 'new');
 });
@@ -28,14 +28,14 @@ test('Reddit service failures preserve the requested retry delay', async () => {
   const transport = async url => url.endsWith('/usage')
     ? Response.json({ data: {} })
     : Response.json({ error: {} }, { status: 503, headers: { 'retry-after': '1800' } });
-  await assert.rejects(scanRedditSearch('test-key', {}, now, transport), error => {
+  await assert.rejects(scanRedditSearch('test-key', now, transport), error => {
     assert.equal(error.status, 503);
     assert.equal(error.retryAt, now + 1_800_000);
     return true;
   });
 });
 
-test('a budget pause preserves delivered-page candidates and the next cursor', async () => {
+test('a budget pause keeps candidates from pages already fetched', async () => {
   const transport = async (url, options) => {
     if (url.endsWith('/usage')) return Response.json({ data: {} });
     if (JSON.parse(options.body).cursor) {
@@ -45,7 +45,5 @@ test('a budget pause preserves delivered-page candidates and the next cursor', a
     }
     return Response.json({ data: [post], meta: { nextCursor: 'next-page' } });
   };
-  const result = await scanRedditSearch('test-key', {}, now, transport);
-  assert.equal(result.passes.length, 1);
-  assert.deepEqual(result.checkpoint, { time: 'hour', cursor: 'next-page', startedAt: new Date(now).toISOString() });
+  assert.equal((await scanRedditSearch('test-key', now, transport)).length, 1);
 });

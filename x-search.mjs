@@ -9,7 +9,7 @@ export function parseXPosts(posts, now = Date.now()) {
   });
 }
 
-export async function scanXSearch(apiKey, previous = {}, now = Date.now(), request = fetch) {
+export async function scanXSearch(apiKey, now = Date.now(), request = fetch) {
   if (!apiKey) throw new Error('X keyword search needs the WEIR_API_KEY secret');
   const headers = { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' };
   async function api(path, body) {
@@ -38,14 +38,9 @@ export async function scanXSearch(apiKey, previous = {}, now = Date.now(), reque
     throw error;
   }
 
-  const earliest = now - MAX_PASS_AGE_MS;
-  const resume = previous.cursor && Date.parse(previous.since) >= earliest;
-  const since = resume ? previous.since : new Date(Math.max(
-    earliest,
-    (Date.parse(previous.completedAt) || earliest) - 10 * 60_000,
-  )).toISOString();
-  const until = resume ? previous.until : new Date(now).toISOString();
-  let cursor = resume ? previous.cursor : undefined;
+  const since = new Date(now - MAX_PASS_AGE_MS).toISOString();
+  const until = new Date(now).toISOString();
+  let cursor;
   const passes = [];
   for (let page = 0; page < 5; page += 1) {
     if (freeRemaining < 2) break;
@@ -70,8 +65,5 @@ export async function scanXSearch(apiKey, previous = {}, now = Date.now(), reque
     cursor = data.meta?.nextCursor;
     if (!cursor) break;
   }
-
-  // The caller persists this only after all resulting Telegram alerts succeed.
-  const checkpoint = cursor ? { since, until, cursor } : { completedAt: until };
-  return { passes, checkpoint };
+  return passes;
 }

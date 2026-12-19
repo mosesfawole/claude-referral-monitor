@@ -41,10 +41,10 @@ test('pause and resume persist immediately and duplicate updates are ignored', a
   assert.equal(app.controls().paused, false);
 });
 
-test('inline settings controls acknowledge taps and change the saved interval', async () => {
+test('inline controls acknowledge taps and save the change', async () => {
   const app = fixture();
-  await handleUpdate({ update_id: 1, callback_query: { id: 'query', from: { id: 123 }, message: { chat: { id: 123 }, message_id: 99 }, data: 'interval:60' } }, app.services);
-  assert.equal(app.controls().intervalMinutes, 60);
+  await handleUpdate({ update_id: 1, callback_query: { id: 'query', from: { id: 123 }, message: { chat: { id: 123 }, message_id: 99 }, data: 'pause' } }, app.services);
+  assert.equal(app.controls().paused, true);
   assert.equal(app.calls[0].method, 'answerCallbackQuery');
   assert.equal(app.calls[1].method, 'editMessageText');
 });
@@ -72,7 +72,7 @@ test('Used marks only one pass and preserves other buttons in a batch', async ()
 
 test('menus are short, callback payloads fit Telegram limits, and source text is escaped', () => {
   const controls = structuredClone(defaultControls);
-  for (const screen of ['menu', 'status', 'sources', 'budget', 'settings', 'help', 'latest']) {
+  for (const screen of ['menu', 'status', 'sources', 'budget', 'help', 'latest']) {
     const card = renderScreen(screen, controls, { recent: [], sources: { available: ['<script>'], unavailable: [] } });
     assert.ok(card.text.length < 4096);
     assert.ok(!card.text.includes('<script>'));
@@ -91,15 +91,15 @@ test('the webhook rejects missing or incorrect secrets', () => {
 
 test('Recent finds excludes expired passes and displays the newest pass first in seconds', () => {
   const now = Date.parse('2026-11-18T10:00:00Z');
-  const recent = [1_200_001, 1_200_000, 25_000].map((age, index) => ({
+  const recent = [2_400_001, 2_400_000, 25_000].map((age, index) => ({
     hash: String(index).repeat(32),
     source: 'https://x.com/user/status/1',
     url: `https://claude.ai/referral/passCode${index}`,
     published: new Date(now - age).toISOString(),
   }));
   const card = renderScreen('latest', defaultControls, { recent }, now);
-  assert.match(card.text, /25 sec ago[\s\S]*20 min ago/);
+  assert.match(card.text, /25 sec ago[\s\S]*40 min ago/);
   assert.deepEqual(card.reply_markup.inline_keyboard.slice(0, -1).map(row => row[0].url),
     [recent[2].url, recent[1].url]);
-  assert.match(renderScreen('latest', defaultControls, { recent: [recent[0]] }, now).text, /No passes from the last 20 minutes/);
+  assert.match(renderScreen('latest', defaultControls, { recent: [recent[0]] }, now).text, /No passes from the last 40 minutes/);
 });

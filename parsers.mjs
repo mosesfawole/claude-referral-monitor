@@ -1,7 +1,8 @@
 import { load } from 'cheerio';
 import { createHash } from 'node:crypto';
 
-export const MAX_PASS_AGE_MINUTES = 20;
+// Longer than the 30-minute run spacing plus GitHub's usual start delay, so no post falls between runs.
+export const MAX_PASS_AGE_MINUTES = 40;
 export const MAX_PASS_AGE_MS = MAX_PASS_AGE_MINUTES * 60_000;
 
 export const codeHash = code => createHash('sha256').update(code).digest('hex');
@@ -31,7 +32,7 @@ export function extractPasses(markup, source, published, now = Date.now()) {
   $('s, del, strike, script, style, blockquote').remove();
   if (explicitlyUnavailable($.text())) return [];
   const content = $.text() + ' ' + $('a[href]').map((_, element) => $(element).attr('href')).get().join(' ');
-  const matches = content.matchAll(/https:\/\/claude\.ai\/referral\/([a-zA-Z0-9_-]{6,64})(?=[\s?&#"'<>.,!)]|$)/g);
+  const matches = content.matchAll(/(?<![\w.-])(?:https?:\/\/)?(?:www\.)?claude\.ai\/referral\/([\w-]{6,64})(?![\w-])/g);
   const codes = [...new Set([...matches].map(match => match[1]))];
   return codes.map(code => ({ code, url: `https://claude.ai/referral/${code}`, source, published: published.toISOString() }));
 }

@@ -10,21 +10,19 @@ export function parseRedditPosts(posts, now = Date.now()) {
   });
 }
 
-export async function scanRedditSearch(apiKey, previous = {}, now = Date.now(), request = fetch) {
+export async function scanRedditSearch(apiKey, now = Date.now(), request = fetch) {
   if (!apiKey) throw new Error('Reddit public search needs the WEIR_API_KEY secret');
   const headers = { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' };
   const usage = await request('https://api.weirapp.io/v1/usage', { headers, signal: AbortSignal.timeout(25_000) });
   if (!usage.ok) throw new Error(`Search provider usage returned HTTP ${usage.status}`);
-  const time = 'hour';
-  let cursor = previous.time === time && now - Date.parse(previous.startedAt) < MAX_PASS_AGE_MS ? previous.cursor : undefined;
-  const startedAt = cursor ? previous.startedAt : new Date(now).toISOString();
+  let cursor;
   const passes = [];
   for (let page = 0; page < 3; page += 1) {
     const options = {
       method: 'POST', headers,
       body: JSON.stringify({
         query: 'url:claude.ai/referral OR "claude.ai/referral/"',
-        sort: 'new', time, limit: 20,
+        sort: 'new', time: 'hour', limit: 20,
         ...(cursor ? { cursor } : {}),
       }),
       signal: AbortSignal.timeout(25_000),
@@ -49,10 +47,7 @@ export async function scanRedditSearch(apiKey, previous = {}, now = Date.now(), 
     passes.push(...parseRedditPosts(payload.data, now));
     cursor = payload.meta?.nextCursor;
     const oldest = payload.data.at(-1);
-    if (!cursor || (oldest && Date.parse(oldest.createdAt) < now - MAX_PASS_AGE_MS)) {
-      cursor = undefined;
-      break;
-    }
+    if (!cursor || (oldest && Date.parse(oldest.createdAt) < now - MAX_PASS_AGE_MS)) break;
   }
-  return { passes, checkpoint: cursor ? { time, cursor, startedAt } : { completedAt: new Date(now).toISOString() } };
+  return passes;
 }

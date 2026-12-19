@@ -2,7 +2,7 @@ import { renderScreen, passKeyboard } from './bot-ui.mjs';
 import { readControls, updateControls, readSnapshot } from './bot-storage.mjs';
 import { telegramApi, sendTelegram } from './telegram.mjs';
 
-const labels = { '📡 Status': 'status', '🎟 Recent finds': 'latest', '⚙️ Settings': 'settings', '❔ Help': 'help' };
+const labels = { '📡 Status': 'status', '🎟 Recent finds': 'latest', '❔ Help': 'help' };
 
 export async function handleUpdate(update, services = {}) {
   const getControls = services.readControls || readControls;
@@ -43,11 +43,7 @@ export async function handleUpdate(update, services = {}) {
     controls = await changeControls(current => ({ ...current, paused: action === 'pause' }));
     screen = 'menu';
     notice = action === 'pause' ? '⏸ Searches and new alerts are paused.\n\n' : '▶️ Monitoring resumed. Your next scheduled check will run automatically.\n\n';
-  } else if (/^interval:(30|60|120)$/.test(action)) {
-    controls = await changeControls(current => ({ ...current, intervalMinutes: Number(action.split(':')[1]) }));
-    screen = 'settings';
-    notice = '✓ Check interval updated.\n\n';
-  } else if (!['menu', 'status', 'sources', 'budget', 'latest', 'settings', 'help'].includes(action)) {
+  } else if (!['menu', 'status', 'sources', 'budget', 'latest', 'help'].includes(action)) {
     screen = 'menu';
     notice = 'Choose a button below, or use /help.\n\n';
   }
