@@ -150,40 +150,41 @@
     "50dd565e4e24e2afb5cb1da6d4325fa10197af2abaff6bf60a7ca24d81a8da30": "2026-12-21T17:49:56.327Z",
     "a7c7d59e5668096abf797c48e32d42b0835aaac67d00d9937d0530118bc2e815": "2026-12-21T17:49:56.327Z",
     "ea0bc6bae79f87d5e7be686dfe464aa771675a9fcc99d754cb1bef3f2572a9b9": "2026-12-23T07:47:32.644Z",
-    "4df0a3fd852d5c4ef88946857871b5ad2eb8e6dcfa9950bc396a52f960f61ed5": "2026-12-23T07:47:32.644Z"
+    "4df0a3fd852d5c4ef88946857871b5ad2eb8e6dcfa9950bc396a52f960f61ed5": "2026-12-23T07:47:32.644Z",
+    "c50d131321cd9dc4f43421df5e6f8d9db0180fb25acb66d6e4afa552df41a139": "2026-12-24T16:21:36.844Z",
+    "7082a14c8da9554f781f3f6a6588f4d4218fcba421dc0c6cf6d65c7e6676dbaf": "2026-12-24T16:21:36.844Z"
   },
   "lastCheckDay": "2026-12-24",
   "sources": {
     "available": [
       "NodeLoc",
-      "Hacker News"
+      "Hacker News",
+      "X public keyword search"
     ],
     "unavailable": [
       "Guest pass directory",
       "Linux.do",
-      "X public keyword search",
       "Reddit public keyword search",
       "Reddit posts",
       "Reddit comments"
     ]
   },
   "sourceBackoff": {
-    "Linux.do": "2026-12-24T14:41:23.316Z",
+    "Linux.do": "2026-12-24T22:21:30.509Z",
     "Reddit posts": "2026-12-23T21:44:09.001Z",
-    "Reddit comments": "2026-12-24T09:11:23.316Z",
-    "Reddit public keyword search": "2026-12-24T09:11:23.316Z",
-    "Guest pass directory": "2026-12-24T09:11:23.316Z",
-    "X public keyword search": "2026-12-24T09:11:23.316Z"
+    "Reddit comments": "2026-12-24T16:51:30.509Z",
+    "Reddit public keyword search": "2026-12-24T16:51:30.509Z",
+    "Guest pass directory": "2026-12-24T16:51:30.509Z"
   },
   "searchCredits": {
     "day": "2026-12-24",
-    "spent": 0,
-    "freeRemaining": 4977,
+    "spent": 5,
+    "freeRemaining": 4972,
     "resetsAt": "2027-01-01T00:00:00.000Z",
     "dailyLimit": 622
   },
   "xSearch": {
     "completedAt": "2026-12-19T15:49:12.136Z"
   },
-  "lastScanAt": "2026-12-24T08:41:23.316Z"
+  "lastScanAt": "2026-12-24T16:21:30.509Z"
 }
