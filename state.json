@@ -183,18 +183,20 @@
     "de71c1b6efab0bfef3c570d9ef91f384e6920a8b3b4aeb8ee7f5c6ad5cbbcbfa": "2026-12-24T19:40:59.893Z",
     "7f8115f49575001abad84beb56eb414438452c4cfe37139e960faacda30c56fe": "2026-12-24T19:40:59.893Z",
     "5537b3bded7a7507e8d407c5c5f8b143d607104795f117f24dc6f11f5ac8bedc": "2026-12-24T19:40:59.893Z",
-    "f0aba4aa2187efb34540d09418b7e59f71b6175302d1a21161782e1f33a92e2a": "2026-12-24T21:45:58.119Z"
+    "f0aba4aa2187efb34540d09418b7e59f71b6175302d1a21161782e1f33a92e2a": "2026-12-24T21:45:58.119Z",
+    "2b1a96e2dde8f44526e0ea31c88d7a869e7c890ab3d725ccd09ee6ec767f04a0": "2026-12-24T22:35:29.583Z",
+    "0b349066190823e5927803d9ff8c23117fce9c3a9ba7f7fab5f7a7ef93693045": "2026-12-24T22:35:29.583Z"
   },
   "lastCheckDay": "2026-12-24",
   "sources": {
     "available": [
       "NodeLoc",
-      "Hacker News"
+      "Hacker News",
+      "X public keyword search"
     ],
     "unavailable": [
       "Guest pass directory",
       "Linux.do",
-      "X public keyword search",
       "Reddit public keyword search",
       "Reddit posts",
       "Reddit comments"
@@ -205,23 +207,22 @@
     "Reddit posts": "2026-12-24T22:50:26.257Z",
     "Reddit comments": "2026-12-24T22:50:26.257Z",
     "Reddit public keyword search": "2026-12-24T22:50:26.257Z",
-    "Guest pass directory": "2026-12-24T22:50:26.257Z",
-    "X public keyword search": "2026-12-24T22:30:39.770Z"
+    "Guest pass directory": "2026-12-24T22:50:26.257Z"
   },
   "searchCredits": {
     "day": "2026-12-24",
-    "spent": 41,
-    "freeRemaining": 4820,
+    "spent": 46,
+    "freeRemaining": 4815,
     "resetsAt": "2027-01-01T00:00:00.000Z",
     "dailyLimit": 607
   },
   "xSearch": {
-    "completedAt": "2026-12-24T21:45:38.762Z"
+    "completedAt": "2026-12-24T22:35:21.833Z"
   },
-  "lastScanAt": "2026-12-24T22:30:34.029Z",
+  "lastScanAt": "2026-12-24T22:35:21.833Z",
   "keywordSearchAt": {
-    "x": "2026-12-24T22:00:39.770Z",
+    "x": "2026-12-24T22:35:21.833Z",
     "reddit": "2026-12-24T22:20:26.257Z"
   },
-  "snapshotAt": "2026-12-24T22:15:26.558Z"
+  "snapshotAt": "2026-12-24T22:35:21.833Z"
 }
