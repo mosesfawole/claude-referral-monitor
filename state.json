@@ -205,21 +205,21 @@
     "Reddit comments": "2026-12-24T20:45:24.021Z",
     "Reddit public keyword search": "2026-12-24T20:45:24.021Z",
     "Guest pass directory": "2026-12-24T20:45:24.021Z",
-    "X public keyword search": "2026-12-24T20:25:19.672Z"
+    "X public keyword search": "2026-12-24T20:55:23.160Z"
   },
   "searchCredits": {
     "day": "2026-12-24",
-    "spent": 35,
-    "freeRemaining": 4826,
+    "spent": 37,
+    "freeRemaining": 4824,
     "resetsAt": "2027-01-01T00:00:00.000Z",
     "dailyLimit": 607
   },
   "xSearch": {
     "completedAt": "2026-12-24T19:40:41.146Z"
   },
-  "lastScanAt": "2026-12-24T20:20:31.907Z",
+  "lastScanAt": "2026-12-24T20:25:23.160Z",
   "keywordSearchAt": {
-    "x": "2026-12-24T19:55:19.672Z",
+    "x": "2026-12-24T20:25:23.160Z",
     "reddit": "2026-12-24T20:15:24.021Z"
   },
   "snapshotAt": "2026-12-24T20:10:27.895Z"
