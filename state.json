@@ -212,18 +212,18 @@
   },
   "searchCredits": {
     "day": "2026-12-25",
-    "spent": 4,
-    "freeRemaining": 4811,
+    "spent": 5,
+    "freeRemaining": 4810,
     "resetsAt": "2027-01-01T00:00:00.000Z",
     "dailyLimit": 687
   },
   "xSearch": {
-    "completedAt": "2026-12-25T01:50:36.531Z"
+    "completedAt": "2026-12-25T02:05:20.261Z"
   },
-  "lastScanAt": "2026-12-25T02:00:39.630Z",
+  "lastScanAt": "2026-12-25T02:05:20.261Z",
   "keywordSearchAt": {
-    "x": "2026-12-25T01:50:36.531Z",
+    "x": "2026-12-25T02:05:20.261Z",
     "reddit": "2026-12-25T01:35:21.997Z"
   },
-  "snapshotAt": "2026-12-25T01:35:21.997Z"
+  "snapshotAt": "2026-12-25T02:05:20.261Z"
 }
