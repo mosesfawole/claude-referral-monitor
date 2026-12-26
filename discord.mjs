@@ -19,7 +19,7 @@ async function profile(request) {
       signal: AbortSignal.timeout(15_000),
     });
     if (!response.ok) {
-      console.log(`Discord profile lookup failed (HTTP ${response.status})`);
+      console.log(`::warning::Discord profile lookup failed (HTTP ${response.status})`);
       return {};
     }
     const user = await response.json();
@@ -29,12 +29,12 @@ async function profile(request) {
       ...(user.avatar && { avatar_url: `https://cdn.discordapp.com/avatars/${profileUserId}/${user.avatar}.png?size=256` }),
     };
   } catch {
-    console.log('Discord profile lookup failed (request error)');
+    console.log('::warning::Discord profile lookup failed (request error)');
     return {};
   }
 }
 
-// Never throws: a Discord failure must not make the next run resend passes to Telegram.
+// Never throws: deliver.mjs decides whether a failure matters.
 export async function sendDiscord(content, request = fetch) {
   const url = process.env.DISCORD_WEBHOOK_URL?.trim();
   if (!url) return false;
@@ -44,11 +44,11 @@ export async function sendDiscord(content, request = fetch) {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...identity, content, allowed_mentions: { parse: [] } }), signal: AbortSignal.timeout(15_000),
     });
-    console.log(response.ok ? 'Discord message delivered' : `Discord delivery failed (HTTP ${response.status})`);
+    console.log(response.ok ? 'Discord message delivered' : `::warning::Discord delivery failed (HTTP ${response.status})`);
     return response.ok;
   } catch {
     // The exception can contain the secret webhook URL, so it is not logged.
-    console.log('Discord delivery failed (request error)');
+    console.log('::warning::Discord delivery failed (request error)');
     return false;
   }
 }

@@ -4,8 +4,8 @@ import { scanXSearch } from './x-search.mjs';
 import { scanRedditSearch } from './reddit-search.mjs';
 import { createBudgetedRequest } from './credit-budget.mjs';
 import { defaultControls, readControls, publishSnapshot } from './bot-storage.mjs';
-import { sendTelegram } from './telegram.mjs';
-import { discordPasses, sendDiscord } from './discord.mjs';
+import { deliver } from './deliver.mjs';
+import { discordPasses } from './discord.mjs';
 import { escapeHtml, passCard } from './bot-ui.mjs';
 
 const statePath = new URL('./state.json', import.meta.url);
@@ -110,8 +110,7 @@ async function saveState() {
 }
 
 async function notify(text) {
-  await sendTelegram(escapeHtml(text));
-  await sendDiscord(text);
+  await deliver({ telegram: escapeHtml(text), discord: text });
 }
 
 const sources = [
@@ -182,17 +181,16 @@ try {
     }
     const passes = batch.map(([hash, pass]) => ({ ...pass, hash: hash.slice(0, 32) }));
     const card = passCard(passes, [], sendTime);
-    const message = await sendTelegram(card.text, { reply_markup: card.reply_markup });
+    const message = await deliver({ telegram: card.text, options: { reply_markup: card.reply_markup }, discord: discordPasses(passes) });
     batch.forEach(([hash], index) => {
       state.seen[hash] = new Date().toISOString();
-      delivered.push({ ...passes[index], messageId: message.message_id, batchIndex: index });
+      delivered.push({ ...passes[index], messageId: message?.message_id, batchIndex: index });
     });
     await saveState();
-    await sendDiscord(discordPasses(passes));
   }
   if (testDelivery && !dryRun) {
     await notify(`Cloud monitor is running on GitHub Actions. Your PC can be switched off.\n\nChecks are scheduled every 30 minutes, with possible GitHub scheduling delays. X and Reddit public searches use a daily free-credit budget.\n\nSources currently readable: ${successful.join(', ')}.${failed.length ? `\nTemporarily unavailable: ${failed.join(', ')}.` : ''}`);
-    console.log('Cloud Telegram test delivered successfully');
+    console.log('Cloud test delivered');
   }
 
   console.log(`Scan complete: ${successful.length}/${sources.length} sources readable, ${freshCount} new links`);
