@@ -207,15 +207,11 @@
       "Guest pass directory",
       "Linux.do",
       "X public keyword search",
-      "Reddit public keyword search",
-      "Reddit posts",
-      "Reddit comments"
+      "Reddit public keyword search"
     ]
   },
   "sourceBackoff": {
     "Linux.do": "2026-12-27T21:35:23.148Z",
-    "Reddit posts": "2026-12-27T16:50:28.943Z",
-    "Reddit comments": "2026-12-27T16:50:28.943Z",
     "Reddit public keyword search": "2026-12-27T16:50:28.943Z",
     "Guest pass directory": "2026-12-27T16:50:28.943Z",
     "X public keyword search": "2026-12-27T16:50:28.943Z"
@@ -230,7 +226,7 @@
   "xSearch": {
     "completedAt": "2026-12-26T08:50:28.223Z"
   },
-  "lastScanAt": "2026-12-27T16:25:27.082Z",
+  "lastScanAt": "2026-12-27T16:30:40.714Z",
   "keywordSearchAt": {
     "x": "2026-12-27T16:20:28.943Z",
     "reddit": "2026-12-27T16:20:28.943Z"
