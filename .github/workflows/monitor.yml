@@ -50,8 +50,6 @@ jobs:
           BOT_WEBHOOK_URL: ${{ inputs.webhook_url }}
           VERIFY_BOT: ${{ inputs.verify_bot }}
           TELEGRAM_WEBHOOK_SECRET: ${{ secrets.TELEGRAM_WEBHOOK_SECRET }}
-          REDDIT_FEED_TOKEN: ${{ secrets.REDDIT_FEED_TOKEN }}
-          REDDIT_USERNAME: ${{ secrets.REDDIT_USERNAME }}
         run: |
           if [ "$VERIFY_BOT" = "true" ]; then
             node verify-bot.mjs

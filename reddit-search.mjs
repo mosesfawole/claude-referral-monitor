@@ -1,4 +1,5 @@
 import { extractPasses, MAX_PASS_AGE_MS } from './parsers.mjs';
+import { weirError } from './weir-error.mjs';
 
 export function parseRedditPosts(posts, now = Date.now()) {
   return posts.flatMap(post => {
@@ -36,14 +37,7 @@ export async function scanRedditSearch(apiKey, previous = {}, now = Date.now(), 
       if (page > 0 && error.budgetPaused) break;
       throw error;
     }
-    if (!response.ok) {
-      const error = new Error(`Reddit search provider returned HTTP ${response.status}`);
-      error.status = response.status;
-      error.freeQuotaExhausted = response.status === 402;
-      const retryAfter = response.headers.get('retry-after');
-      if (retryAfter) error.retryAt = /^\d+$/.test(retryAfter) ? now + Number(retryAfter) * 1000 : Date.parse(retryAfter);
-      throw error;
-    }
+    if (!response.ok) throw await weirError('Reddit search provider', response, now);
     const payload = await response.json();
     if (!Array.isArray(payload.data)) throw new Error('Reddit search response is missing posts');
     passes.push(...parseRedditPosts(payload.data, now));

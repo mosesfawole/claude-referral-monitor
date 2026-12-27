@@ -2,7 +2,7 @@ import { readFile, writeFile, rename } from 'node:fs/promises';
 import { codeHash, extractPasses, isFresh, MAX_PASS_AGE_MS, parseDirectory, parseFeed } from './parsers.mjs';
 import { scanXSearch } from './x-search.mjs';
 import { scanRedditSearch } from './reddit-search.mjs';
-import { createRedditFeeds } from './reddit-feeds.mjs';
+import { keywordSearchDue, retryAfterTime, retryTime } from './source-schedule.mjs';
 import { createBudgetedRequest } from './credit-budget.mjs';
 import { defaultControls, readControls, publishSnapshot } from './bot-storage.mjs';
 import { sendTelegram } from './telegram.mjs';
@@ -30,23 +30,20 @@ let nextXCheckpoint;
 let nextRedditCheckpoint;
 let publicSearchQuotaLow = false;
 const budgetedRequest = createBudgetedRequest(state, now);
-// Paid keyword searches run at most every 15 minutes so the free monthly credits last.
-const KEYWORD_SEARCH_GAP_MS = 14 * 60_000;
-function keywordSearchDue(name) {
-  state.keywordSearchAt ??= {};
-  const last = Date.parse(state.keywordSearchAt[name]);
-  if (Number.isFinite(last) && now - last < KEYWORD_SEARCH_GAP_MS) return false;
-  state.keywordSearchAt[name] = new Date(now).toISOString();
-  return true;
-}
-// Reddit blocks anonymous feed requests from cloud servers; a personal feed token is accepted.
-function redditFeed(url) {
-  const { REDDIT_FEED_TOKEN: feed, REDDIT_USERNAME: user } = process.env;
-  if (!feed || !user) return url;
-  const signed = new URL(url);
-  signed.searchParams.set('feed', feed);
-  signed.searchParams.set('user', user);
-  return signed.toString();
+state.keywordSearchAt ??= {};
+const searchedNow = new Set();
+async function keywordSearch(name, search) {
+  if (!keywordSearchDue(state.keywordSearchAt[name], now)) return { passes: [], waiting: true };
+  try {
+    const result = await search();
+    // Only an answered search starts the 30-minute gap; a refused one is retried when the provider says.
+    state.keywordSearchAt[name] = new Date(now).toISOString();
+    searchedNow.add(name);
+    return result;
+  } catch (error) {
+    publicSearchQuotaLow ||= Boolean(error.freeQuotaExhausted);
+    throw error;
+  }
 }
 const userAgent = 'ClaudeReferralMonitor/1.0 (+https://github.com/mosesfawole/claude-referral-monitor)';
 
@@ -56,12 +53,12 @@ async function fetchPublic(url) {
     signal: AbortSignal.timeout(20_000),
   });
   if (!response.ok) {
-    const error = new Error(`HTTP ${response.status}`);
+    // A bot challenge can arrive as a 429 or 403. Waiting out a rate limit will not clear it.
+    const challenged = [response.headers.get('x-vercel-mitigated'), response.headers.get('cf-mitigated')].includes('challenge');
+    const error = new Error(`HTTP ${response.status}${challenged ? ', blocked by a bot challenge' : ''}`);
     error.status = response.status;
-    const retryAfter = response.headers.get('retry-after');
-    if (retryAfter) {
-      error.retryAt = /^\d+$/.test(retryAfter) ? Date.now() + Number(retryAfter) * 1000 : Date.parse(retryAfter);
-    }
+    error.challenged = challenged;
+    error.retryAt = retryAfterTime(response.headers.get('retry-after'), Date.now());
     throw error;
   }
   return { body: await response.text(), date: Date.parse(response.headers.get('date')) || now };
@@ -72,30 +69,16 @@ async function scanFeed(url) {
   return parseFeed(response.body, now);
 }
 
-const scanCommunities = createRedditFeeds({ scanFeed });
-
 async function scanXKeywords() {
-  if (!keywordSearchDue('x')) return [];
-  try {
-    const result = await scanXSearch(process.env.WEIR_API_KEY, state.xSearch, now, budgetedRequest);
-    nextXCheckpoint = result.checkpoint;
-    return result.passes;
-  } catch (error) {
-    publicSearchQuotaLow ||= Boolean(error.freeQuotaExhausted);
-    throw error;
-  }
+  const result = await keywordSearch('x', () => scanXSearch(process.env.WEIR_API_KEY, state.xSearch, now, budgetedRequest));
+  if (result.checkpoint) nextXCheckpoint = result.checkpoint;
+  return result;
 }
 
 async function scanRedditKeywords() {
-  if (!keywordSearchDue('reddit')) return [];
-  try {
-    const result = await scanRedditSearch(process.env.WEIR_API_KEY, state.redditSearch, now, budgetedRequest);
-    nextRedditCheckpoint = result.checkpoint;
-    return result.passes;
-  } catch (error) {
-    publicSearchQuotaLow ||= Boolean(error.freeQuotaExhausted);
-    throw error;
-  }
+  const result = await keywordSearch('reddit', () => scanRedditSearch(process.env.WEIR_API_KEY, state.redditSearch, now, budgetedRequest));
+  if (result.checkpoint) nextRedditCheckpoint = result.checkpoint;
+  return result;
 }
 
 async function scanSource(source) {
@@ -104,15 +87,12 @@ async function scanSource(source) {
     throw new Error(`Backing off until ${retryAt}`);
   }
   try {
-    const passes = await source.scan();
+    const result = await source.scan();
     delete state.sourceBackoff[source.name];
-    return passes;
+    return Array.isArray(result) ? { passes: result } : result;
   } catch (error) {
-    if ([429, 403, 404, 503].includes(error.status)) {
-      const defaultDelay = error.status === 403 ? 6 * 3_600_000 : 30 * 60_000;
-      const retryTime = Math.max(error.retryAt || 0, now + defaultDelay);
-      state.sourceBackoff[source.name] = new Date(retryTime).toISOString();
-    }
+    const retryAt = retryTime(error, now);
+    if (retryAt) state.sourceBackoff[source.name] = new Date(retryAt).toISOString();
     throw error;
   }
 }
@@ -144,6 +124,18 @@ async function telegram(text) {
   return sendTelegram(escapeHtml(text));
 }
 
+// Passes go within minutes, so a dropped connection gets one more try straight away.
+async function deliver(card) {
+  const send = () => sendTelegram(card.text, { reply_markup: card.reply_markup });
+  try {
+    return await send();
+  } catch (error) {
+    if (error.code) throw error;
+    await new Promise(resolve => setTimeout(resolve, 2_000));
+    return send();
+  }
+}
+
 const sources = [
   { name: 'Guest pass directory', scan: async () => {
     const response = await fetchPublic('https://claudecoworkcourse.com/claude-guest-passes');
@@ -154,9 +146,11 @@ const sources = [
   { name: 'Hacker News', scan: scanHackerNews },
   { name: 'X public keyword search', scan: scanXKeywords },
   { name: 'Reddit public keyword search', scan: scanRedditKeywords },
-  { name: 'Reddit posts', scan: () => scanCommunities(['ClaudeAI', 'ClaudeCode', 'claude', 'Claudeopus', 'Referrallinks'], name => redditFeed(`https://www.reddit.com/r/${name}/new/.rss?limit=100`)) },
-  { name: 'Reddit comments', scan: () => scanCommunities(['ClaudeAI', 'ClaudeCode', 'claude', 'Claudeopus'], name => redditFeed(`https://www.reddit.com/r/${name}/comments/.rss?limit=100`)) },
 ];
+// Forget waits for sources that are no longer read.
+for (const name of Object.keys(state.sourceBackoff)) {
+  if (!sources.some(source => source.name === name)) delete state.sourceBackoff[name];
+}
 
 const results = await Promise.allSettled(sources.map(scanSource));
 const candidates = new Map();
@@ -166,12 +160,12 @@ results.forEach((result, index) => {
   const name = sources[index].name;
   if (result.status === 'fulfilled') {
     successful.push(name);
-    for (const pass of result.value) {
+    for (const pass of result.value.passes) {
       const hash = codeHash(pass.code);
       const existing = candidates.get(hash);
       if (!existing || pass.published < existing.published) candidates.set(hash, pass);
     }
-    console.log(`${name}: OK, ${result.value.length} recent links`);
+    console.log(result.value.waiting ? `${name}: OK, next search not due yet` : `${name}: OK, ${result.value.passes.length} recent links`);
   } else {
     failed.push(name);
     console.log(`${name}: unavailable (${result.reason.message})`);
@@ -211,7 +205,7 @@ try {
     }
     const passes = batch.map(([hash, pass]) => ({ ...pass, hash: hash.slice(0, 32) }));
     const card = passCard(passes, [], sendTime);
-    const message = await sendTelegram(card.text, { reply_markup: card.reply_markup });
+    const message = await deliver(card);
     batch.forEach(([hash], index) => {
       state.seen[hash] = new Date().toISOString();
       delivered.push({ ...passes[index], messageId: message.message_id, batchIndex: index });
@@ -227,6 +221,10 @@ try {
   }
 
   console.log(`Scan complete: ${successful.length}/${sources.length} sources readable, ${freshCount} new links`);
+} catch (error) {
+  // Undelivered finds must be searched for again on the next scan, not after the usual gap.
+  for (const name of searchedNow) delete state.keywordSearchAt[name];
+  throw error;
 } finally {
   await saveState();
   // The dashboard snapshot is refreshed every 30 minutes or on a find, to stay inside Vercel Blob's free quota.
