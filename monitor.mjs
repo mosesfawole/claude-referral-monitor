@@ -4,6 +4,7 @@ import { scanXSearch } from './x-search.mjs';
 import { scanRedditSearch } from './reddit-search.mjs';
 import { keywordSearchDue, retryAfterTime, retryTime } from './source-schedule.mjs';
 import { createBudgetedRequest } from './credit-budget.mjs';
+import { checkXOutage } from './x-outage.mjs';
 import { defaultControls, readControls, publishSnapshot } from './bot-storage.mjs';
 import { sendTelegram } from './telegram.mjs';
 import { escapeHtml, passCard } from './bot-ui.mjs';
@@ -26,6 +27,8 @@ if (!testDelivery && state.lastScanAt && now - Date.parse(state.lastScanAt) < (c
   process.exit(0);
 }
 const delivered = [];
+const previousScanAt = state.lastScanAt;
+const previousXAnswer = state.keywordSearchAt?.x;
 let nextXCheckpoint;
 let nextRedditCheckpoint;
 let publicSearchQuotaLow = false;
@@ -136,6 +139,27 @@ async function deliver(card) {
   }
 }
 
+// Runs after passes are delivered. A warning that cannot be sent is tried again on the next scan.
+async function reportXOutage(failed) {
+  const { outage, message } = checkXOutage(state.xOutage, {
+    answered: searchedNow.has('x'),
+    failed: failed.includes('X public keyword search'),
+    lastAnswer: previousXAnswer,
+    lastScan: previousScanAt,
+    now,
+  });
+  if (message && dryRun) console.log(`Would send: ${message}`);
+  if (message && !dryRun) {
+    try {
+      await telegram(message);
+    } catch (error) {
+      console.log(`X search notice was not sent (${error.message})`);
+      return;
+    }
+  }
+  state.xOutage = outage;
+}
+
 const sources = [
   { name: 'Guest pass directory', scan: async () => {
     const response = await fetchPublic('https://claudecoworkcourse.com/claude-guest-passes');
@@ -214,6 +238,8 @@ try {
   }
   if (!latestControls.paused && nextXCheckpoint) state.xSearch = nextXCheckpoint;
   if (!latestControls.paused && nextRedditCheckpoint) state.redditSearch = nextRedditCheckpoint;
+
+  if (!latestControls.paused) await reportXOutage(failed);
 
   if (testDelivery && !dryRun) {
     await telegram(`Cloud monitor is running on GitHub Actions. Your PC can be switched off.\n\nChecks are scheduled every 5 minutes, with possible GitHub scheduling delays. X and Reddit public searches use a daily free-credit budget.\n\nSources currently readable: ${successful.join(', ')}.${failed.length ? `\nTemporarily unavailable: ${failed.join(', ')}.` : ''}`);

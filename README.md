@@ -6,7 +6,7 @@ The repository is public so standard Actions compute is free. Telegram credentia
 
 ## Sources and filtering
 
-Reads the public guest pass directory at claudecoworkcourse.com, NodeLoc and Linux.do RSS feeds, and Hacker News search. Source access varies: Linux.do and the directory use bot challenges that block cloud runners. Each run logs accessible and unavailable sources. If all sources fail, the bot sends an outage alert once per day and subsequent runs retry.
+Reads the public guest pass directory at claudecoworkcourse.com, NodeLoc and Linux.do RSS feeds, and Hacker News search. Source access varies: Linux.do and the directory use bot challenges that block cloud runners. Each run logs accessible and unavailable sources. If all sources fail, the bot sends an outage alert once per day and subsequent runs retry. If X search alone does not answer for 12 hours, the bot sends one warning, then one message when it works again.
 
 X/Twitter uses Weir's public-post keyword search for `url:claude.ai/referral`, with no author restriction. Store its API key in the `WEIR_API_KEY` repository secret. Search results include publication times and expanded link targets. Replies can qualify. Native retweets are excluded to avoid repeating older offers. Coverage depends on the provider and X search indexing.
 
