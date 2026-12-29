@@ -214,7 +214,7 @@
     "Linux.do": "2026-12-29T22:00:39.872Z",
     "Reddit public keyword search": "2026-12-29T16:55:21.467Z",
     "Guest pass directory": "2026-12-29T17:20:28.132Z",
-    "X public keyword search": "2026-12-29T16:21:23.419Z"
+    "X public keyword search": "2026-12-29T16:40:21.619Z"
   },
   "searchCredits": {
     "day": "2026-12-29",
@@ -226,12 +226,12 @@
   "xSearch": {
     "completedAt": "2026-12-29T08:30:47.523Z"
   },
-  "lastScanAt": "2026-12-29T16:20:38.419Z",
+  "lastScanAt": "2026-12-29T16:25:21.619Z",
   "keywordSearchAt": {
     "x": "2026-12-29T08:30:47.523Z",
     "reddit": "2026-12-27T16:20:28.943Z"
   },
-  "snapshotAt": "2026-12-29T15:55:25.439Z",
+  "snapshotAt": "2026-12-29T16:25:21.619Z",
   "xOutage": {
     "since": "2026-12-29T08:30:47.523Z"
   }
