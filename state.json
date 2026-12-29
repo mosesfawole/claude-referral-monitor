@@ -197,44 +197,45 @@
     "0379cbcec3d6ab155b9d9cd8a96677a9901178032138cb8299dc06162ef1b3aa": "2026-12-26T08:50:32.840Z",
     "d2feecc32732516f7d20c09647f0fe10b51b8c4da5c58dc51fc641c04ce724f1": "2026-12-26T08:50:32.841Z",
     "4fe4b4bdb94c9335d5cb26b6282bc6d169d2734912f79b3f77eb0d554a9fee8d": "2026-12-29T20:40:33.636Z",
-    "bf34d990316b2beebad3fae86e63f98d17abcd7263e8d1040bb32ab6db83d040": "2026-12-29T20:40:33.636Z"
+    "bf34d990316b2beebad3fae86e63f98d17abcd7263e8d1040bb32ab6db83d040": "2026-12-29T20:40:33.636Z",
+    "fe0f5737edf59a8fde7eb48239caba986213c595639ff3d2bd98da2792301f0f": "2026-12-29T21:30:52.864Z",
+    "4c5aaf3d74bc82cd6034edaa3eb1be322d8b5e1b9a8784c9104b265d944505d5": "2026-12-29T21:30:52.864Z",
+    "df955199c13844a02d40d703c8612979a1038411467da77dfa72f82bccc4b9c5": "2026-12-29T21:30:52.864Z",
+    "8ab750a4ba1c72e2524efda08d500a79f87b3c1d541b056b0271c3607c21aa23": "2026-12-29T21:30:52.864Z",
+    "1201785720f263e992df08801b8b815167394ad07f974cdbad154336dca039cc": "2026-12-29T21:30:52.864Z"
   },
   "lastCheckDay": "2026-12-29",
   "sources": {
     "available": [
       "NodeLoc",
-      "Hacker News"
+      "Hacker News",
+      "X public keyword search"
     ],
     "unavailable": [
       "Guest pass directory",
       "Linux.do",
-      "X public keyword search",
       "Reddit public keyword search"
     ]
   },
   "sourceBackoff": {
     "Linux.do": "2026-12-29T22:00:39.872Z",
     "Reddit public keyword search": "2026-12-30T17:05:22.234Z",
-    "Guest pass directory": "2026-12-29T23:20:29.050Z",
-    "X public keyword search": "2026-12-29T21:26:28.539Z"
+    "Guest pass directory": "2026-12-29T23:20:29.050Z"
   },
   "searchCredits": {
     "day": "2026-12-29",
-    "spent": 12,
-    "freeRemaining": 4755,
+    "spent": 20,
+    "freeRemaining": 4747,
     "resetsAt": "2027-01-01T00:00:00.000Z",
     "dailyLimit": 1589
   },
   "xSearch": {
-    "completedAt": "2026-12-29T20:40:28.260Z"
+    "completedAt": "2026-12-29T21:30:45.748Z"
   },
-  "lastScanAt": "2026-12-29T21:25:21.994Z",
+  "lastScanAt": "2026-12-29T21:30:45.748Z",
   "keywordSearchAt": {
-    "x": "2026-12-29T20:40:28.260Z",
+    "x": "2026-12-29T21:30:45.748Z",
     "reddit": "2026-12-27T16:20:28.943Z"
   },
-  "snapshotAt": "2026-12-29T21:10:26.079Z",
-  "xOutage": {
-    "since": "2026-12-29T20:40:28.260Z"
-  }
+  "snapshotAt": "2026-12-29T21:30:45.748Z"
 }
