@@ -207,12 +207,12 @@
   "lastCheckDay": "2026-12-30",
   "sources": {
     "available": [
-      "NodeLoc",
-      "Hacker News"
+      "NodeLoc"
     ],
     "unavailable": [
       "Guest pass directory",
       "Linux.do",
+      "Hacker News",
       "X public keyword search",
       "Reddit public keyword search"
     ]
@@ -233,12 +233,12 @@
   "xSearch": {
     "completedAt": "2026-12-29T21:30:45.748Z"
   },
-  "lastScanAt": "2026-12-30T05:55:22.144Z",
+  "lastScanAt": "2026-12-30T06:00:36.457Z",
   "keywordSearchAt": {
     "x": "2026-12-29T21:30:45.748Z",
     "reddit": "2026-12-27T16:20:28.943Z"
   },
-  "snapshotAt": "2026-12-30T05:30:31.555Z",
+  "snapshotAt": "2026-12-30T06:00:36.457Z",
   "xOutage": {
     "since": "2026-12-29T21:30:45.748Z"
   }
