@@ -215,12 +215,12 @@
   "lastCheckDay": "2026-12-31",
   "sources": {
     "available": [
-      "NodeLoc"
+      "NodeLoc",
+      "Hacker News"
     ],
     "unavailable": [
       "Guest pass directory",
       "Linux.do",
-      "Hacker News",
       "X public keyword search",
       "Reddit public keyword search"
     ]
@@ -229,7 +229,7 @@
     "Linux.do": "2026-12-31T16:25:39.303Z",
     "Reddit public keyword search": "2026-12-31T17:05:22.274Z",
     "Guest pass directory": "2026-12-31T17:45:23.025Z",
-    "X public keyword search": "2026-12-31T12:01:38.201Z"
+    "X public keyword search": "2026-12-31T12:05:30.537Z"
   },
   "searchCredits": {
     "day": "2026-12-31",
@@ -241,7 +241,7 @@
   "xSearch": {
     "completedAt": "2026-12-31T11:20:25.125Z"
   },
-  "lastScanAt": "2026-12-31T12:00:43.201Z",
+  "lastScanAt": "2026-12-31T12:05:24.537Z",
   "keywordSearchAt": {
     "x": "2026-12-31T11:20:25.125Z",
     "reddit": "2026-12-27T16:20:28.943Z"
