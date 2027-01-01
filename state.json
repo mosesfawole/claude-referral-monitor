@@ -222,19 +222,20 @@
   "sources": {
     "available": [
       "NodeLoc",
-      "Hacker News",
-      "X public keyword search"
+      "Hacker News"
     ],
     "unavailable": [
       "Guest pass directory",
       "Linux.do",
+      "X public keyword search",
       "Reddit public keyword search"
     ]
   },
   "sourceBackoff": {
     "Linux.do": "2027-01-01T10:35:29.962Z",
     "Reddit public keyword search": "2026-12-31T17:05:22.274Z",
-    "Guest pass directory": "2027-01-01T05:45:29.774Z"
+    "Guest pass directory": "2027-01-01T05:45:29.774Z",
+    "X public keyword search": "2027-01-01T05:46:54.557Z"
   },
   "searchCredits": {
     "day": "2027-01-01",
@@ -246,10 +247,13 @@
   "xSearch": {
     "completedAt": "2027-01-01T05:10:23.848Z"
   },
-  "lastScanAt": "2027-01-01T05:35:17.389Z",
+  "lastScanAt": "2027-01-01T05:40:24.557Z",
   "keywordSearchAt": {
     "x": "2027-01-01T05:10:23.848Z",
     "reddit": "2026-12-27T16:20:28.943Z"
   },
-  "snapshotAt": "2027-01-01T05:10:23.848Z"
+  "snapshotAt": "2027-01-01T05:40:24.557Z",
+  "xOutage": {
+    "since": "2027-01-01T05:10:23.848Z"
+  }
 }
