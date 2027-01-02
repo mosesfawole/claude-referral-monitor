@@ -216,44 +216,42 @@
     "4c64fe0ee36f873fa895d2b1676c9923b5c86661cd2b7784e155ab001a9b691b": "2026-12-31T14:10:46.898Z",
     "37a5904a9d6da028057bfe272bfd239b25a0226e38ba00ea9fdbc71414bc2a22": "2026-12-31T14:10:46.898Z",
     "a5b7474326dfbf35f0ff835548d47b2cf17398ea809f99310f8476cfe1fe55f3": "2026-12-31T14:10:46.898Z",
-    "a87c0eeac91d0461d6b6b76848f5eaee34b0460a48ab05aa56c844883db22388": "2026-12-31T16:10:37.702Z"
+    "a87c0eeac91d0461d6b6b76848f5eaee34b0460a48ab05aa56c844883db22388": "2026-12-31T16:10:37.702Z",
+    "b6b45fde66c6775f908cbac70377e8314a5c757ed7dfede9d31979b183203886": "2027-01-02T09:10:30.899Z",
+    "7ccc83097fcc6a430d56799861682c1b3cdab05d3e7f2d474d83bf3e3c958f02": "2027-01-02T09:10:30.899Z"
   },
   "lastCheckDay": "2027-01-02",
   "sources": {
     "available": [
       "NodeLoc",
-      "Hacker News"
+      "Hacker News",
+      "X public keyword search"
     ],
     "unavailable": [
       "Guest pass directory",
       "Linux.do",
-      "X public keyword search",
       "Reddit public keyword search"
     ]
   },
   "sourceBackoff": {
     "Linux.do": "2027-01-02T10:50:30.761Z",
     "Reddit public keyword search": "2026-12-31T17:05:22.274Z",
-    "Guest pass directory": "2027-01-02T12:00:47.555Z",
-    "X public keyword search": "2027-01-02T09:08:41.866Z"
+    "Guest pass directory": "2027-01-02T12:00:47.555Z"
   },
   "searchCredits": {
     "day": "2027-01-02",
-    "spent": 10,
-    "freeRemaining": 4980,
+    "spent": 15,
+    "freeRemaining": 4975,
     "resetsAt": "2027-02-01T00:00:00.000Z",
     "dailyLimit": 166
   },
   "xSearch": {
-    "completedAt": "2027-01-02T08:25:17.751Z"
+    "completedAt": "2027-01-02T09:10:23.879Z"
   },
-  "lastScanAt": "2027-01-02T09:05:22.866Z",
+  "lastScanAt": "2027-01-02T09:10:23.879Z",
   "keywordSearchAt": {
-    "x": "2027-01-02T08:25:17.751Z",
+    "x": "2027-01-02T09:10:23.879Z",
     "reddit": "2026-12-27T16:20:28.943Z"
   },
-  "snapshotAt": "2027-01-02T08:40:26.509Z",
-  "xOutage": {
-    "since": "2027-01-02T08:25:17.751Z"
-  }
+  "snapshotAt": "2027-01-02T09:10:23.879Z"
 }
